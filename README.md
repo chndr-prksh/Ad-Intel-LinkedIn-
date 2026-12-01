@@ -1,154 +1,141 @@
-LinkedIn Ads Intelligence Platform 🔍📊
+# AdIntel: LinkedIn Ad Intelligence Dashboard (Gemini AI)
 
-An end-to-end LinkedIn Ads intelligence system built in Python that crawls the LinkedIn Ad Library, extracts ad creatives and metadata, enriches ad images using Gemini Vision API, and generates ready-to-use datasets and dashboards for brand, competitor, and messaging analysis.
+**A React + TypeScript competitor ad analysis dashboard that uses Google Gemini to score LinkedIn ad copy and creatives for tone, messaging themes, CTA and visual strategy, built for construction tech (ConTech) SaaS brands.**
 
-This project helps growth, marketing, and strategy teams understand how brands advertise on LinkedIn, what messaging works, and how competitors position themselves.
+LinkedIn ads hold a lot of competitive intelligence, but they are scattered, hard to track over time, and creative analysis is usually manual and subjective. AdIntel turns ad copy and ad images into structured, comparable data: tone, target audience, value proposition, image description, and scores for professionalism, creativity and clarity. It then rolls that up into a brand-level dashboard for growth, marketing and strategy teams.
 
-🚀 Key Capabilities
-	•	🕵️ Crawl LinkedIn Ad Library by brand name, domain, and other parameters
-	•	📝 Extract ad copy, metadata, and HTML snapshots
-	•	🖼️ Download and store ad images locally
-	•	🤖 Use Gemini API to generate AI-based image descriptions
-	•	📄 Consolidate all ad data into structured sheets
-	•	📊 Generate ready-to-use dashboards for insights & analysis
+## Contents
 
+- [What it does](#what-it-does)
+- [Important: what is and isn't in this repo](#important-what-is-and-isnt-in-this-repo)
+- [Quick start](#quick-start)
+- [How to use it](#how-to-use-it)
+- [How it works](#how-it-works)
+- [Project structure](#project-structure)
+- [Tech stack](#tech-stack)
+- [Roadmap](#roadmap)
+- [Disclaimer](#disclaimer)
+- [Contributing](#contributing)
+- [License](#license)
 
-🧠 What This Project Solves
+## What it does
 
-LinkedIn ads are rich in competitive intelligence, but:
-	•	Ads are scattered and hard to track over time
-	•	Creative analysis is manual and subjective
-	•	Visual messaging is difficult to quantify
-	•	Competitive comparisons take significant effort
+- **Analyze any ad**: paste LinkedIn ad copy, optionally attach the ad image, and Gemini returns a structured analysis: company, headline, ad type, CTA, image summary, visible text, visual elements, intent, accessibility notes, theme, tone, target audience and value proposition.
+- **Creative scores**: each ad gets professionalism, creativity and clarity scores.
+- **Brand intelligence**: for a target brand, Gemini produces an overall tone, common themes, a visual language score and a comparison table against construction tech competitors (strengths, weaknesses and a market estimate).
+- **Analytics view**: KPI tiles (branding rank, ad intensity, market voice, top theme), a competitor comparison table, a "strategy signature" radar chart and a tone breakdown, built with Recharts.
+- **Gallery view**: one card per analyzed ad, with a delete button on each.
+- **Competitor presets**: one-click buttons for Shape Construction and five construction tech competitors (Aphex, Autodesk, Buildpass, Buildertrend, Bluebeam). A longer competitor list lives in `App.tsx`.
+- **Data cleaning**: ads typed as Message Ads or Company Discovery, and ads with no company name or text, are dropped.
+- **Export**: download the brand intelligence plus all analyzed ads as `AdIntel_<brand>.json`.
 
-This tool automates the entire workflow — from data collection → AI enrichment → insight-ready outputs.
+## Important: what is and isn't in this repo
 
-⸻
+Please read this before relying on the output:
 
-🏗️ Architecture Overview
-	1.	Crawl LinkedIn Ad Library for target brands
-	2.	Scrape ad text, metadata, and creative assets
-	3.	Save:
-	•	Ad text (JSON / CSV)
-	•	Ad images (local folders)
-	•	Ad HTML snapshots
-	4.	Send ad images to Gemini Vision API
-	5.	Generate structured image descriptions & themes
-	6.	Merge image insights with ad text data
-	7.	Output a dashboard-ready file for analysis
+- **There is no LinkedIn scraper here.** An earlier version of this README described a Python / Jupyter notebook pipeline that crawls the LinkedIn Ad Library, saves images and HTML snapshots, and writes Excel dashboards. That notebook is not in this repository. This repo contains only the React web app.
+- **"Crawl 20+ Ads" uses sample ad copy.** When you enter a brand and click the button, the app fills 20 built-in, construction-tech-style ad templates with that brand's name and sends each one to Gemini for analysis. These are not real ads pulled from LinkedIn. To analyze a real ad, paste its copy (and image) into the **Custom Ad Input** card.
+- **Brand intelligence is model-generated.** Competitor strengths, weaknesses and "market share estimates" come from a Gemini prompt, not from measured data. Treat them as a starting point for research, not as facts.
+- **The prompts are tuned for construction tech.** The analysis and comparison prompts name Construction Tech SaaS and compare against Procore, Autodesk and Planradar. Edit `services/geminiService.ts` to target another industry.
 
-⸻
+## Quick start
 
-📂 Output Structure
+**Requirements:** Node.js and a Google Gemini API key ([Google AI Studio](https://aistudio.google.com/)).
 
-output/
-├── ads_raw/
-│   ├── ad_text.csv
-│   ├── ad_metadata.json
-│   └── ad_html/
-├── creatives/
-│   └── images/
-├── ai_enriched/
-│   └── image_descriptions.csv
-└── dashboards/
-    └── linkedin_ads_intelligence.xlsx
+```bash
+git clone https://github.com/chndr-prksh/Ad-Intel-LinkedIn-.git
+cd Ad-Intel-LinkedIn-
+npm install
+```
 
+Create a `.env.local` file in the project root (it is git-ignored):
 
-⸻
+```bash
+GEMINI_API_KEY=your_api_key_here
+```
 
-📊 Dashboards & Insights
+Start the dev server:
 
-The generated dashboard enables:
-	•	Brand intelligence (messaging, positioning, themes)
-	•	Competitor intelligence (creative patterns, tone, angles)
-	•	Ad tone & branding analysis
-	•	Visual vs textual messaging comparison
-	•	Campaign-level and brand-level insights
+```bash
+npm run dev
+```
 
-Dashboards are designed to be:
-	•	Plug-and-play
-	•	Easy to customize
-	•	Shareable with non-technical stakeholders
+Then open http://localhost:3000.
 
-⸻
+Other scripts: `npm run build` (production build into `dist/`) and `npm run preview` (serve the build).
 
-🛠️ Tech Stack
-	•	Python (Jupyter Notebook)
-	•	Requests / Playwright / Selenium (scraping)
-	•	Pandas / NumPy
-	•	Google Gemini Vision API
-	•	Google Sheets / Excel outputs
+> **Note:** Vite injects `GEMINI_API_KEY` into the browser bundle at build time, so anyone who can load the built site can read the key. Use it locally, or put a server-side proxy in front before deploying publicly.
+>
+> The amber **API Key Required** banner and **Select Key** button only work inside Google AI Studio (they use `window.aistudio`). When running locally the banner stays visible, but analysis still works with the key from `.env.local`.
 
+## How to use it
 
+1. **Pick a brand**: type a brand name and click **Crawl 20+ Ads**, or click a competitor preset. The app fetches brand intelligence, analyzes 20 sample ads in batches of 5, and switches to the **Analytics** view.
+2. **Analyze real ads**: in the **Gallery** view, paste ad copy into **Custom Ad Input**, optionally click **Attach Image**, then **Process Ad**. The result is added as a new card.
+3. **Review**: switch between **Gallery** (per-ad cards) and **Analytics** (brand-level charts and the competitor table).
+4. **Export**: click **Export** in the header to download everything as JSON.
 
-⚙️ Setup & Usage
+## How it works
 
-1️⃣ Clone the Repository
+```
+brand name / ad copy (+ optional image)
+        │
+        ▼
+services/geminiService.ts
+  ├─ fetchBrandIntelligence()  → gemini-3-flash-preview, JSON schema → BrandIntelligence
+  └─ analyzeAdDetailed()       → gemini-3-flash-preview (text only)
+                                 gemini-2.5-flash-image (when an image is attached)
+                                 JSON schema → AdAnalysis
+        │
+        ▼
+App.tsx  → cleaning rules → state → AdCard (gallery) / Dashboard (Recharts)
+```
 
-git clone https://github.com/yourusername/linkedin-ads-intelligence.git
-cd linkedin-ads-intelligence
+Both Gemini calls use `responseMimeType: "application/json"` with a response schema, so the output maps directly onto the `AdAnalysis` and `BrandIntelligence` types in `types.ts`. All state lives in the browser; nothing is saved between sessions unless you export it.
 
-2️⃣ Install Dependencies
+## Project structure
 
-pip install -r requirements.txt
+```
+├── index.html               # Page shell, Tailwind CDN, import map
+├── index.tsx                # React entry point
+├── App.tsx                  # Brand search, presets, gallery, custom ad input, export
+├── components/
+│   ├── AdCard.tsx           # Per-ad card (theme, elements, intent, scores)
+│   └── Dashboard.tsx        # KPI tiles, competitor table, radar and tone charts
+├── services/
+│   └── geminiService.ts     # Gemini prompts and JSON schemas
+├── types.ts                 # AdAnalysis and BrandIntelligence types
+├── metadata.json            # Google AI Studio app metadata
+└── vite.config.ts           # Dev server on port 3000, GEMINI_API_KEY injection
+```
 
-3️⃣ Configure API Keys
-	•	Set up Gemini API credentials
-	•	Add API keys to environment variables or config file
+## Tech stack
 
-export GEMINI_API_KEY="your_api_key_here"
+- React 19 + TypeScript, built with Vite
+- Google Gemini via the `@google/genai` SDK
+- Recharts for charts, lucide-react for icons
+- Tailwind CSS (loaded from CDN in `index.html`)
 
+## Roadmap
 
-⸻
+Ideas carried over from the original project plan:
 
-▶️ Running the Notebook
+- Real LinkedIn Ad Library ingestion (bring back the Python crawler, or import its CSV/JSON output)
+- Scheduled crawls and trend analysis over time
+- NLP-based copy clustering
+- Hook / CTA classification
+- Multi-platform support (Meta, Google Ads)
 
-Open Jupyter Notebook and run:
+## Disclaimer
 
-linkedin_ads_scraper.ipynb
+This project is for research and educational purposes only. Ensure compliance with LinkedIn's terms of service and applicable laws before collecting or analyzing ad data. AI-generated scores and competitor estimates can be wrong; verify before making decisions with them.
 
-Configure:
-	•	Brand name
-	•	Domain name
-	•	Search parameters
+## Contributing
 
-The pipeline will execute end-to-end and generate outputs automatically.
+Ideas, issues and pull requests are welcome.
 
-⸻
+## License
 
-📌 Use Cases
-	•	Competitive ad research
-	•	Brand positioning analysis
-	•	Creative & messaging audits
-	•	Marketing intelligence reporting
-	•	Growth & performance strategy
+The project is intended to be MIT licensed. A `LICENSE` file has not been added to the repository yet.
 
-⸻
-
-🔮 Future Enhancements
-	•	🔄 Scheduled crawls
-	•	📈 Trend analysis over time
-	•	🧠 NLP-based copy clustering
-	•	🟢 Hook / CTA classification
-	•	🌐 Web-based dashboard
-	•	🧩 Multi-platform support (Meta, Google Ads)
-
-⸻
-
-⚠️ Disclaimer
-
-This project is for research and educational purposes only. Ensure compliance with LinkedIn’s terms of service and applicable laws before usage.
-
-⸻
-
-⭐ Contributing
-
-Ideas, issues, and pull requests are welcome!.
-
--
-
-📄 License
-
-MIT License
-
-If you find this project useful, consider giving it a ⭐ on GitHub..
+If you find this project useful, consider giving it a star on GitHub.
